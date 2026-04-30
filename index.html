@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BOOM TOWN</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+  </div>
+
+  <!-- Main Menu -->
+  <div id="main-menu" class="overlay visible">
+    <div class="menu-content">
+      <div class="menu-logo">&#x263A;</div>
+      <h1 class="game-title">BOOM TOWN</h1>
+      <p class="subtitle">Tactical Minesweeper Roguelike</p>
+      <div class="menu-actions">
+        <button id="new-run-btn" class="btn btn-primary menu-btn">NEW RUN</button>
+        <button id="continue-btn-menu" class="btn menu-btn" disabled>CONTINUE</button>
+        <button id="options-btn" class="btn menu-btn">OPTIONS</button>
+      </div>
+      <div class="menu-version">v0.3.0</div>
+    </div>
+
+    <!-- Kit Selection Dialog (shown after NEW RUN click) -->
+    <div id="kit-select" class="kit-select-dialog">
+      <div class="kit-select-window">
+        <div class="kit-select-title-bar">CHOOSE YOUR KIT</div>
+        <div class="kit-select-body">
+          <div id="kit-list" class="kit-list"></div>
+          <button id="start-btn" class="btn btn-primary kit-start-btn" disabled>START RUN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Briefing Screen -->
+  <div id="briefing-screen" class="overlay">
+    <div class="briefing-window">
+      <div class="briefing-title-bar">SECTOR <span id="briefing-sector-num">1</span></div>
+      <div class="briefing-body">
+        <div id="briefing-op-type" class="op-type">RECON</div>
+        <div class="briefing-target-row">
+          <span class="briefing-target-label">Clear</span>
+          <span id="briefing-target" class="briefing-target-value">8×8 grid (9 mines)</span>
+        </div>
+        <div id="boss-op-info" class="boss-op-info" style="display:none"></div>
+        <div class="briefing-player-info">
+          <span id="briefing-lives" class="briefing-lives">&#x2665;&#x2665;&#x2665;&#x2665;</span>
+          <span id="briefing-gold" class="briefing-gold">$ 4</span>
+        </div>
+        <div class="briefing-actions">
+          <button id="op-play-btn" class="btn btn-primary">BEGIN</button>
+          <div id="op-skip-section" class="op-skip-section" style="display:none">
+            <div class="skip-intel-info">
+              <span id="skip-intel-icon" class="skip-intel-icon"></span>
+              <span id="skip-intel-name" class="skip-intel-name"></span>
+              <span id="skip-intel-desc" class="skip-intel-desc"></span>
+            </div>
+            <button id="op-skip-btn" class="btn op-skip-btn" disabled>SKIP FOR INTEL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" class="overlay">
+    <div id="hud-top">
+      <div id="hud-lives">
+        <span class="hud-label">LIVES</span>
+        <div id="lives-display"></div>
+      </div>
+      <!-- Score display moved to Pixi header LED -->
+      <div id="hud-info">
+        <span id="gold-display">$ 0</span>
+        <span id="sector-display">Sector 1 &#x2022; RECON</span>
+      </div>
+    </div>
+    <div id="hud-bottom">
+      <div id="relic-bar"></div>
+      <div id="gadget-bar"></div>
+    </div>
+  </div>
+
+  <!-- Sweep Report (end-of-op summary) -->
+  <div id="sweep-report-screen" class="overlay">
+    <div class="scoring-window">
+      <div class="scoring-title-bar">SWEEP REPORT</div>
+      <div id="sweep-report-summary" class="scoring-body"></div>
+    </div>
+  </div>
+
+  <!-- Shop -->
+  <div id="shop-screen" class="overlay">
+    <div class="shop-window">
+      <div class="shop-title-bar">SHOP - <span id="shop-sector-label">Sector 1</span></div>
+      <div class="shop-body">
+        <div class="shop-gold-bar">
+          <span class="shop-gold-icon">$</span>
+          <span id="shop-gold-value">0</span>
+        </div>
+        <div id="shop-items" class="shop-cards"></div>
+        <div class="shop-divider"></div>
+        <div id="shop-relics-section" class="shop-relics-section">
+          <div class="shop-relics-label">YOUR RELICS</div>
+          <div id="shop-player-relics" class="shop-player-relics"></div>
+        </div>
+        <div class="shop-actions">
+          <button id="reroll-btn" class="btn">Reroll ($5)</button>
+          <button id="continue-btn" class="btn btn-primary shop-next-btn">NEXT OP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Death Screen -->
+  <div id="death-screen" class="overlay">
+    <div class="end-window">
+      <div class="end-title-bar end-title-bar--death">GAME OVER</div>
+      <div class="end-body">
+        <h1 class="death-title">BUSTED!</h1>
+        <div id="death-summary" class="end-summary"></div>
+        <button id="retry-btn" class="btn btn-primary">Try Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Screen -->
+  <div id="victory-screen" class="overlay">
+    <div class="end-window">
+      <div class="end-title-bar end-title-bar--victory">ALL 8 SECTORS CLEARED</div>
+      <div class="end-body">
+        <h1 class="victory-title">YOU WIN!</h1>
+        <div id="victory-summary" class="end-summary"></div>
+        <button id="play-again-btn" class="btn btn-primary">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Score Popups Container (legacy, kept for compatibility) -->
+  <div id="score-popups"></div>
+
+  <!-- Settings Overlay -->
+  <div id="settings-overlay" class="overlay settings-overlay">
+    <div id="settings-dialog" class="settings-dialog"></div>
+  </div>
+
+  <!-- Relic Tooltip -->
+  <div id="relic-tooltip" class="tooltip"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
